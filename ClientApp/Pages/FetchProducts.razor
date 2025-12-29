@@ -1,0 +1,62 @@
+@page "/fetchproducts"
+@using ClientApp.Models
+@using System.Text.Json
+@inject ClientApp.Services.ProductService ProductService
+
+<h3>Product List</h3>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<ul>
+    @if (products != null)
+    {
+        foreach (var product in products)
+        {
+            <li>@product.Name - $@product.Price (Stock: @product.Stock) - Category: @product.Category?.Name</li>
+        }
+    }
+    else
+    {
+        <li>Loading...</li>
+    }
+</ul>
+
+@code {
+    private Product[]? products;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            products = await ProductService.GetProductsAsync();
+            if (products == null)
+            {
+                errorMessage = "Received empty or malformed product data.";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            errorMessage = "The request timed out. Please try again later.";
+            Console.WriteLine(errorMessage);
+        }
+        catch (HttpRequestException httpEx)
+        {
+            errorMessage = $"HTTP error while fetching products: {httpEx.Message}";
+            Console.WriteLine(errorMessage);
+        }
+        catch (JsonException jsonEx)
+        {
+            errorMessage = $"Invalid JSON received from server: {jsonEx.Message}";
+            Console.WriteLine(errorMessage);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error loading products: {ex.Message}";
+            Console.WriteLine(errorMessage);
+        }
+    }
+}
