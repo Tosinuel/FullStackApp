@@ -1,0 +1,23 @@
+# Ignore build outputs
+**/bin/
+**/obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+
+# NuGet
+*.nupkg
+packages/
+
+# Visual Studio temporary files
+*.log
+TestResults/
+
+# Blazor/WebAssembly framework outputs
+ClientApp/wwwroot/_framework/
+
+# OS files
+Thumbs.db
+.DS_Store
